@@ -968,6 +968,18 @@ nodeAgent:
     # node-agent's default (IG's legacy owner hard cap); node-agent refuses a
     # value above that cap.
     maxOwners: 0
+    # Caps of the hourly file-write activity counts
+    # (sandboxPolicyFileWriteActivity). Counting is on only for the workloads a
+    # policy with the annotation kubescape.io/file-write-activity: "true"
+    # selects. Each value must be a positive integer; node-agent also refuses
+    # values above 10000 paths, 1000 files and 5000 containers.
+    fileWriteActivity:
+      # Most rows of one container in one hour; more paths go to one overflow row.
+      maxPathsPerContainerHour: 200
+      # Distinct files of one directory kept by name; one more folds it to dir/**.
+      maxFilesPerDirectory: 20
+      # Most containers counted in one hour on a node.
+      maxContainersPerHour: 500
 
   name: node-agent
   # GOMEMLIMIT as a fraction of resources.limits.memory. 0.8 = 80%.
