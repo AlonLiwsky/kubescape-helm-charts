@@ -60,7 +60,7 @@ rules:
   verbs: ["get", "watch", "list"]
 - apiGroups: ["kubescape.io"]
   resources: ["sandboxpolicynodestatuses"]
-  verbs: ["get", "create"]
+  verbs: ["get", "create", "list", "delete"]
 - apiGroups: ["kubescape.io"]
   resources: ["sandboxpolicynodestatuses/status"]
   verbs: ["update"]

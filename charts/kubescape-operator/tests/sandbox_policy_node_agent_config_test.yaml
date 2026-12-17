@@ -273,7 +273,7 @@ tests:
           content:
             apiGroups: ["kubescape.io"]
             resources: ["sandboxpolicynodestatuses"]
-            verbs: ["get", "create"]
+            verbs: ["get", "create", "list", "delete"]
       - contains:
           path: rules
           content:

@@ -1,0 +1,68 @@
+suite: sandbox policy node status cleanup RBAC
+templates:
+  - node-agent/sandboxpolicy-nodestatus-gc-role.yaml
+  - node-agent/sandboxpolicy-nodestatus-gc-rolebinding.yaml
+  - node-agent/clusterrole.yaml
+tests:
+  - it: renders no cleanup Role without a sandbox capability
+    set:
+      unittest: true
+      clusterName: kind-kind
+    asserts:
+      - template: node-agent/sandboxpolicy-nodestatus-gc-role.yaml
+        hasDocuments:
+          count: 0
+      - template: node-agent/sandboxpolicy-nodestatus-gc-rolebinding.yaml
+        hasDocuments:
+          count: 0
+  - it: grants the cleanup Lease and report list and delete with sandbox policy
+    set:
+      unittest: true
+      clusterName: kind-kind
+      nodeAgent:
+        sandboxPolicy:
+          enabled: true
+    asserts:
+      - template: node-agent/sandboxpolicy-nodestatus-gc-role.yaml
+        contains:
+          path: rules
+          content:
+            apiGroups: ["coordination.k8s.io"]
+            resources: ["leases"]
+            resourceNames: ["kubescape-sandboxpolicy-nodestatus-gc"]
+            verbs: ["get", "update"]
+      - template: node-agent/sandboxpolicy-nodestatus-gc-role.yaml
+        contains:
+          path: rules
+          content:
+            apiGroups: ["coordination.k8s.io"]
+            resources: ["leases"]
+            verbs: ["create"]
+      - template: node-agent/sandboxpolicy-nodestatus-gc-rolebinding.yaml
+        equal:
+          path: roleRef.name
+          value: node-agent-sandboxpolicy-nodestatus-gc
+      - template: node-agent/sandboxpolicy-nodestatus-gc-rolebinding.yaml
+        equal:
+          path: subjects[0].name
+          value: node-agent
+      - template: node-agent/clusterrole.yaml
+        contains:
+          path: rules
+          content:
+            apiGroups: ["kubescape.io"]
+            resources: ["sandboxpolicynodestatuses"]
+            verbs: ["get", "create", "list", "delete"]
+  - it: grants the cleanup Lease with the seccomp layer
+    set:
+      unittest: true
+      clusterName: kind-kind
+      capabilities:
+        sandboxSeccomp: enable
+    asserts:
+      - template: node-agent/sandboxpolicy-nodestatus-gc-role.yaml
+        hasDocuments:
+          count: 1
+      - template: node-agent/sandboxpolicy-nodestatus-gc-rolebinding.yaml
+        hasDocuments:
+          count: 1
